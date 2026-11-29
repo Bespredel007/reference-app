@@ -51,21 +51,25 @@
                              alt="{{ $spec->name }}">
                     </td>
                     <td>
+                        @role('admin')
                         <a href="{{ route('specialists.show', $spec) }}" class="action-link">
                             {{ $spec->name }}
                         </a>
+                        @else
+                            {{ $spec->name }}
+                            @endrole
                     </td>
                     <td>{{ $spec->specialty }}</td>
                     <td>{{ $spec->experience }} років</td>
                     <td>{{ $spec->phone }}</td>
                     <td>{{ $spec->price }} грн</td>
-                    @auth
-                        <td>
-                            <a href="{{ route('specialists.edit', $spec) }}" class="action-link">
-                                Редагувати
-                            </a>
-                        </td>
-                    @endauth
+                    @role('admin')
+                    <td>
+                        <a href="{{ route('specialists.edit', $spec) }}" class="action-link">
+                            Редагувати
+                        </a>
+                    </td>
+                    @endrole
                 </tr>
             @endforeach
             </tbody>
@@ -74,12 +78,12 @@
         <!-- Пагінація -->
         {{ $specialists->links() }}
 
-        @auth
-            <div class="text-center" style="margin-top: 25px;">
-                <a href="{{ route('specialists.create') }}" class="add-btn">
-                    + Додати спеціаліста
-                </a>
-            </div>
-        @endauth
+        @role('admin')
+        <div class="text-center" style="margin-top: 25px;">
+            <a href="{{ route('specialists.create') }}" class="add-btn">
+                + Додати спеціаліста
+            </a>
+        </div>
+        @endrole
     </div>
 @endsection

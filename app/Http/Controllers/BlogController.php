@@ -9,6 +9,7 @@ use App\Models\Category;
 use App\Models\Filter;
 use Illuminate\Support\Arr;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 
 class BlogController extends Controller
 {
@@ -72,6 +73,7 @@ class BlogController extends Controller
     }
     public function store(BlogRequest $request)
     {
+        Gate::authorize('create', Blog::class);
         $data = $request->validated();
         $blog = Blog::create([
             'title'       => $data['title'],
@@ -92,6 +94,7 @@ class BlogController extends Controller
 
     public function edit(Blog $blog)
     {
+        Gate::authorize('update', $blog);
         $blog->load('filters');
         return view('blog.edit', [
             'blog' => $blog,
@@ -104,6 +107,7 @@ class BlogController extends Controller
 
     public function update(BlogRequest $request, Blog $blog)
     {
+        Gate::authorize('update', $blog);
         $data = $request->validated();
 
         $blog->update([

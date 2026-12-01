@@ -13,10 +13,13 @@
         <div class="nav-left">
             <div class="nav-left" style="display: flex; align-items: center; gap: 12px;">
                 @auth
-                    <a href="{{ route('subscriptions.admin') }}" class="nav-auth-btn">Абонементи (адмін)</a>
-                    <a href="{{ route('blog.admin') }}" class="nav-auth-btn">Блог (адмін)</a>
-                    <a href="{{ route('users.index') }}" class="nav-auth-btn">Користувачі</a>
                     <a href="{{ route('profile.edit') }}" class="nav-auth-btn">Профіль</a>
+                    @role('admin')
+                    <a href="{{ route('users.index') }}" class="nav-auth-btn">Користувачі</a>
+                    @endrole
+                    @hasanyrole('admin|trainer|client')
+                    <a href="{{ route('cabinet') }}" class="nav-auth-btn">Кабінет</a>
+                    @endhasanyrole
                     <form method="POST" action="{{ route('logout') }}" style="margin: 0;">
                         @csrf
                         <button type="submit" class="nav-auth-btn" style="background: none; border: none; color: inherit; font: inherit; cursor: pointer; padding: 0;">
@@ -31,7 +34,6 @@
                 @endguest
             </div>
         </div>
-        <a href="{{ route('training.index') }}">Запис</a>
         <a href="">Клуби</a>
         <a href="{{ route('subscriptions.index') }}">Абонементи</a>
         <a href="{{ route('specialists.index') }}">Спеціалісти</a>
@@ -51,11 +53,11 @@
             <a href="#">Instagram</a> |
             <a href="#">Facebook</a> |
             <a href="#">Telegram</a>
-            @auth
-                <div style="margin-top: 20px; text-align: center;">
-                    <a href="{{ route('stats.pages') }}" style="padding: 10px 15px; background: #007bff; color: white; text-decoration: none; border-radius: 5px;">Переглянути статистику</a>
-                </div>
-            @endauth
+            @role('admin')
+            <div style="margin-top: 20px; text-align: center;">
+                <a href="{{ route('stats.pages') }}" style="padding: 10px 15px; background: #007bff; color: white; text-decoration: none; border-radius: 5px;">Переглянути статистику</a>
+            </div>
+            @endrole
         </div>
         <p>© {{ date('Y') }} КПІ ім. Ігоря Сікорського</p>
     </footer>

@@ -9,11 +9,11 @@
     <div class="content-container subscriptions-container">
         <div class="flex-center subscriptions-header">
             <h1 class="blog-page-title">Абонементи фітнес-центру</h1>
-            @auth
-                <a href="{{ route('subscriptions.create') }}" class="action-link add-btn">
-                    + Додати абонемент
-                </a>
-            @endauth
+            @hasanyrole('admin|trainer')
+            <a href="{{ route('subscriptions.create') }}" class="action-link add-btn">
+                + Додати абонемент
+            </a>
+            @endhasanyrole
         </div>
 
         <div class="blog-grid subscriptions-grid">
@@ -41,9 +41,9 @@
 
                         <div class="actions-container subscription-actions">
                             <a href="{{ route('subscriptions.show', $subscription) }}" class="blog-btn">Переглянути</a>
-                            @auth
+                            @can('update', $subscription)
                                 <a href="{{ route('subscriptions.edit', $subscription) }}" class="blog-btn">Редагувати</a>
-                            @endauth
+                            @endcan
                         </div>
                     </div>
                 </div>

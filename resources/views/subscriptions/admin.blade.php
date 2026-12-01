@@ -2,6 +2,7 @@
 @section('title', 'Адміністрування абонементів')
 @section('content')
     <link rel="stylesheet" href="{{ asset('css/blog.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/admin.css') }}">
     <link rel="stylesheet" href="{{ asset('css/subscriptions.css') }}">
 
     @php
@@ -17,7 +18,9 @@
             <h1 class="blog-page-title">Адміністрування абонементів</h1>
             <div class="actions-container" style="margin-top: 0;">
                 <a href="{{ route('subscriptions.index') }}" class="btn-secondary-custom">Публічний вигляд</a>
-                <a href="{{ route('subscriptions.create') }}" class="action-link add-btn" style="margin-right: 0;">+ Додати абонемент</a>
+                @can('create', \App\Models\Subscription::class)
+                    <a href="{{ route('subscriptions.create') }}" class="action-link add-btn" style="margin-right: 0;">+ Додати абонемент</a>
+                @endcan
             </div>
         </div>
 
@@ -121,12 +124,19 @@
                     </td>
                     <td>{{ $subscription->tags_count }}</td>
                     <td>
-                        <a href="{{ route('subscriptions.edit', $subscription) }}">Редагувати</a>
-                        <form method="POST" action="{{ route('subscriptions.destroy', $subscription) }}" style="display:inline;">
-                            @csrf
-                            @method('DELETE')
-                            <button type="submit" class="blog-btn">Видалити</button>
-                        </form>
+                        @can('update', $subscription)
+                            <a href="{{ route('subscriptions.edit', $subscription) }}" class="admin-btn-outline">Редагувати</a>
+                        @else
+                            <span class="admin-muted">–</span>
+                        @endcan
+
+                        @can('delete', $subscription)
+                            <form method="POST" action="{{ route('subscriptions.destroy', $subscription) }}" style="display:inline;">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="admin-btn-outline">Видалити</button>
+                            </form>
+                        @endcan
                     </td>
                 </tr>
             @empty

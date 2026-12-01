@@ -383,3 +383,20 @@ nav[role="navigation"] svg {
     box-sizing: border-box;
     white-space: nowrap;
 }
+.user-edit-form {
+    width: 100%;
+}
+
+.blog-form-group .role-checkbox-label {
+    color: #ffffff;
+    font-weight: normal;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+}
+
+.actions-container .action-link {
+    margin-bottom: 0;
+}
+

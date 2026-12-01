@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\BlogController;
+use App\Http\Controllers\CabinetController;
 use App\Http\Controllers\CountryController;
 use App\Http\Controllers\FilterController;
 use App\Http\Controllers\NewsController;
@@ -16,8 +17,10 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', function () {
     return view('welcome');
 });
-//  після входу
+// після входу
 Route::middleware('auth')->group(function () {
+    Route::get('/cabinet', [CabinetController::class, 'index'])->name('cabinet');
+    Route::post('/cabinet/subscription', [CabinetController::class, 'selectSubscription'])->name('cabinet.subscription');
     Route::view('/dashboard', 'dashboard')->name('dashboard');
     Route::get('/stats/detail', [StatsController::class, 'detail'])->name('stats.detail');
     Route::get('/stats', [StatsController::class, 'pages'])->name('stats.pages');
@@ -25,22 +28,31 @@ Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
-    // Case 3
-    Route::get('/users', [UserController::class, 'index'])->name('users.index');
+    // керування користувачами (admin)
+    Route::middleware(['role:admin'])->group(function () {
+        Route::get('/users', [UserController::class, 'index'])->name('users.index');
+        Route::get('/users/{user}/edit', [UserController::class, 'edit'])->name('users.edit');
+        Route::put('/users/{user}', [UserController::class, 'update'])->name('users.update');
+        Route::delete('/users/{user}', [UserController::class, 'destroy'])->name('users.destroy');
+    });
     Route::get('/blog/admin', [BlogController::class, 'admin'])->name('blog.admin');
     Route::get('/blog/{blog}/tags', [BlogController::class, 'tags'])->name('blog.tags');
     Route::post('/blog/{blog}/tags', [BlogController::class, 'tagsStore'])->name('blog.tags.store');
     Route::resource('blog', BlogController::class)->except(['index', 'show']);
     Route::resource('filters', FilterController::class)->except(['show']);
-    // керування абонементами
-    Route::get('/subscriptions/admin', [SubscriptionController::class, 'admin'])->name('subscriptions.admin');
-    Route::resource('subscriptions', SubscriptionController::class)->except(['index', 'show']);
-    // керування спеціалістами
-    Route::resource('specialists', SpecialistController::class)->except(['index', 'show']);
-    // керування записами на тренування
-    Route::resource('training', TrainingController::class)->except(['index', 'create', 'store']);
+    // запис на тренування (авторизованим користувачам)
+    Route::post('/training', [TrainingController::class, 'store'])->name('training.store');
+    // керування абонементами (admin або trainer)
+    Route::middleware(['role:admin|trainer'])->group(function () {
+        Route::get('/subscriptions/admin', [SubscriptionController::class, 'admin'])->name('subscriptions.admin');
+        Route::resource('subscriptions', SubscriptionController::class)->except(['index', 'show']);
+    });
+    // спеціалісти (admin)
+    Route::middleware(['role:admin'])->group(function () {
+        Route::resource('specialists', SpecialistController::class)->except(['index', 'show']);
+    });
 });
-//доступні гостям
+// доступні гостям
 Route::get('/subscriptions', [SubscriptionController::class, 'index'])->name('subscriptions.index');
 Route::get('/subscriptions/{subscription}', [SubscriptionController::class, 'show'])->name('subscriptions.show');
 Route::get('/specialists/top', [SpecialistController::class, 'top'])->name('specialists.top');
@@ -49,8 +61,6 @@ Route::get('/specialists/{specialist}', [SpecialistController::class, 'show'])->
 Route::get('/blog', [BlogController::class, 'index'])->name('blog.index');
 Route::get('/blog/{blog}', [BlogController::class, 'show'])->name('blog.show');
 Route::get('/training', [TrainingController::class, 'index'])->name('training.index');
-Route::get('/training/create', [TrainingController::class, 'create'])->name('training.create');
-Route::post('/training', [TrainingController::class, 'store'])->name('training.store');
 Route::get('/news', [NewsController::class, 'index'])->name('news.index');
 Route::resource('country', CountryController::class);
 Route::get('/say/{message?}', [SiteController::class, 'say'])->name('site.say');

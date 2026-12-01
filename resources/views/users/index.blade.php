@@ -9,6 +9,8 @@
                 <th>№</th>
                 <th>Ім'я</th>
                 <th>Email</th>
+                <th>Ролі</th>
+                <th>Дії</th>
                 <th>Зареєстровано</th>
             </tr>
             </thead>
@@ -18,7 +20,24 @@
                     <td>{{ $users->firstItem() + $i }}</td>
                     <td>{{ $user->name }}</td>
                     <td>{{ $user->email }}</td>
+                    <td>
+                        {{ $user->getRoleNames()->implode(', ') ?: '–' }}
+                    </td>
                     <td>{{ $user->created_at->format('d.m.Y') }}</td>
+                    <td>
+                        <div style="display: flex; gap: 10px; justify-content: center; align-items: center;">
+                            @can('update', $user)
+                                <a href="{{ route('users.edit', $user) }}">Редагувати</a>
+                            @endcan
+                            @can('delete', $user)
+                                <form method="POST" action="{{ route('users.destroy', $user) }}" style="margin: 0;">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="blog-btn">Видалити</button>
+                                </form>
+                            @endcan
+                        </div>
+                    </td>
                 </tr>
             @empty
                 <tr>
